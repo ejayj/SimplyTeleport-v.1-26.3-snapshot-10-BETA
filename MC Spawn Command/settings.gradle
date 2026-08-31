@@ -1,0 +1,17 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		maven {
+			name = 'Mojang'
+    		url "https://libraries.minecraft.net"
+		}
+		//mavenCentral() //??
+		gradlePluginPortal()
+	}
+}
+
+// Should match your modid
+rootProject.name = 'spawncmd'
