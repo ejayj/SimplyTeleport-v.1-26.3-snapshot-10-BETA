@@ -11,6 +11,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -144,11 +145,11 @@ public class SpawnCommand implements ModInitializer {
         return 1;
     }
 
-    private static int savepos(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    private static int savepos(CommandContext<CommandSourceStack> context) throws CommandSyntaxException{
         var player = context.getSource().getPlayer();
 
         if (player instanceof ServerPlayer serverPlayer) {
-            var currentPos = serverPlayer.getPosition(0);
+            Vec3 currentPos = serverPlayer.getPosition(0);
             //dispatcher.execute(commandToRun, context.getSource().withPermission(PermissionSet.ALL_PERMISSIONS));
             String response = "saved location" + currentPos.x + " " + currentPos.y + " " + currentPos.z;
             //String response = "saved location" + currentPos;
