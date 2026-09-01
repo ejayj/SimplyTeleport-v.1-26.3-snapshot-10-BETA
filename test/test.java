@@ -37,12 +37,16 @@ public class test {
         // Find_or_CreateFile();
         // ReadFile();
         // WriteFile();
-        String filename = "filename.txt";
+        
         // SavePos(filename, "Warp A", "1,2,3");
-        test instance = new test();
-        String result = instance.CheckFile(filename);
-        System.out.println(result);
-        instance.PrintArrayList();
+
+        //String filename = "filename.txt";
+        test instance = new test(); //allows running of non-static methods. [classname] instance = new [ClassName]();
+        //String result = instance.CheckFile(filename);
+        //System.out.println(result);
+        //instance.PrintArrayList();
+        instance.GetArrayCoordinates(null);
+        instance.findWarp("abc");
     }
 
     public static void Find_or_CreateFile() {
@@ -128,7 +132,7 @@ public class test {
                 }
             }
         } catch (IOException e) {
-            System.out.println("Error reading file.");
+            System.out.println("Error reading file 1 " + e.getMessage());
         }
 
         return "File is valid";
@@ -136,42 +140,46 @@ public class test {
 
     public String CheckLine(String line, BufferedReader br) {// checks that line is in proper [] array format
         try {
-            
-                System.out.println("we reach here" + line);
-                if (line.startsWith("[") && (line.endsWith("]") || line.endsWith("],")  || line.endsWith("],'\n'"))) { // check if line starts with
-                                                                                          // [ and ends with ] or ],
-                    line = line.replace("[", "").replace("]", ""); // remove brackets
-                     
-                    String[] warp_info = line.split(","); // split by comma
-                    System.out.println(Arrays.toString(warp_info));
 
-                    for (int i = 0; i < warp_info.length; i++) { // check if array has less than 4 elements
-                        if (i == 0) {
-                            String warp_name = warp_info[i].toString().replace("\"", "");
-                            System.out.println(warp_name);
-                        } else {
-                            try { // check if warp coords are actually numbers.
-                                String warp_cord = warp_info[i].toString().replace("\"", "");
-                                Double.parseDouble(warp_cord); // check if cord is a number
-                                System.out.println(warp_cord);
-                            } catch (NumberFormatException e) {
-                                String error = "Invalid cord: " + warp_info[i];
-                                System.out.println(error);
-                                return error; // delete line at this point. if file is empty, it was an invalid file.
-                            }
+            System.out.println("we reach here" + line);
+            if (line.startsWith("[") && (line.endsWith("]") || line.endsWith("],") || line.endsWith("],'\n'"))) { // check
+                                                                                                                  // if
+                                                                                                                  // line
+                                                                                                                  // starts
+                                                                                                                  // with
+                // [ and ends with ] or ],
+                line = line.replace("[", "").replace("]", ""); // remove brackets
+
+                String[] warp_info = line.split(","); // split by comma
+                System.out.println(Arrays.toString(warp_info));
+
+                for (int i = 0; i < warp_info.length; i++) { // check if array has less than 4 elements
+                    if (i == 0) {
+                        String warp_name = warp_info[i].toString().replace("\"", "");
+                        System.out.println(warp_name);
+                    } else {
+                        try { // check if warp coords are actually numbers.
+                            String warp_cord = warp_info[i].toString().replace("\"", "");
+                            Double.parseDouble(warp_cord); // check if cord is a number
+                            System.out.println(warp_cord);
+                        } catch (NumberFormatException e) {
+                            String error = "Invalid cord: " + warp_info[i];
+                            System.out.println(error);
+                            return error; // delete line at this point. if file is empty, it was an invalid file.
                         }
-
                     }
-                    // if we reach here, most likely warp_info is good.
-                    LoadLineToArray(warp_info); // loads line into array, and returns array to be used in SavePos() or
-                                                // whatever.
 
-                } else {
-                    System.out.println("Invalid line: " + line);
-                    String error = "Invalid line: " + line;
-                    return error;
                 }
-            
+                // if we reach here, most likely warp_info is good.
+                LoadLineToArray(warp_info); // loads line into array, and returns array to be used in SavePos() or
+                                            // whatever.
+
+            } else {
+                System.out.println("Invalid line: " + line);
+                String error = "Invalid line: " + line;
+                return error;
+            }
+
         } catch (Exception e) {
             System.out.println("Error reading file.");
             String error = "Error reading file.";
@@ -232,65 +240,114 @@ public class test {
         for (int i = 0; i < warp_info.length; i++) { // check if array has less than 4 elements
             if (i == 0) {
                 String warp_name = warp_info[i].toString().replace("\"", "");
-                //System.out.println(warp_name);
+                // System.out.println(warp_name);
                 temp_Array[0] = warp_name;
             } else {
                 try { // check if warp coords are actually numbers.
                     String warp_cord = warp_info[i].toString().replace("\"", "");
                     Double.parseDouble(warp_cord); // check if cord is a number
-                    //System.out.println(warp_cord);
+                    // System.out.println(warp_cord);
                     temp_Array[i] = warp_cord;
 
                 } catch (NumberFormatException e) {
                     String error = "Invalid cord: " + warp_info[i];
                     System.out.println(error);
-                    
+
                 }
             }
 
         }
 
-        //Collections.addAll(warp_dict, temp_Array); // add temp array to warp_dict1
+        // Collections.addAll(warp_dict, temp_Array); // add temp array to warp_dict1
         warp_dict.add(temp_Array); // add temp array to warp_dict
-        System.out.println("Loaded line into array - new warp dict: " + Arrays.toString(temp_Array)); // print temp array
-        //String[] ok = Arrays.stream(warp_dict.toArray()).map(Object::toString).toArray(String[]::new);
+        System.out.println("Loaded line into array - new warp dict: " + Arrays.toString(temp_Array)); // print temp
+                                                                                                      // array
+        // String[] ok =
+        // Arrays.stream(warp_dict.toArray()).map(Object::toString).toArray(String[]::new);
         System.out.println(Arrays.toString(warp_dict.get(warp_dict.size() - 1))); // print warp_dict
-        //im having trouble rpint array list
+        // im having trouble rpint array list
     }
 
     public void PrintArrayList() {// PrintsArrayList
         System.out.println("Printing ArrayList");
-        for(int i = 0; i < warp_dict.size(); i++) {
-            System.out.println(Arrays.toString(warp_dict.get(i)));
+        for (int i = 0; i < warp_dict.size(); i++) {
+            //System.out.println(Arrays.toString(warp_dict.get(i)));
+            String[] a = warp_dict.get(i);
         }
     }
 
+    public void GetArrayCoordinates(String arrayname){
+
+        
+
+        //System.err.println(result);
+    }
+
+    public String[] findWarp(String warpname) {
+
+        //warp_dict.indexOf("String");
+        for(int i=0; i < warp_dict.size()-1; i++) 
+        {
+            System.out.println("we reach here");
+            String[] a = warp_dict.get(i);
+
+            if (a[0].contains(warpname)) {
+                System.out.println("SUCESSFUL - found "+warpname);
+                System.exit(0);
+            } else {
+                System.err.println(a[0]);
+                System.out.println("no");
+            }
+            
+            
+        }
+        System.out.println("did not - found " + warpname);
+        return null;
+    }
+
+    public Double[] ReturnArrayCords(String[] array){ //eventually return Array Cords as Vec3
+        
+        Double x = Double.parseDouble(array[1]);
+        Double y = Double.parseDouble(array[2]);
+        Double z = Double.parseDouble(array[3]);
+
+        Double[] Warp_cords = {x,y,z};
+
+        //Eventually, Vec3 warp_cords.x = "" "" ""  and return Vec3 Warp_Cords 
+        return Warp_cords;
+    }   
+
     public boolean CheckDuplicates(boolean file_check) {
-        //if it finds a duplicate, return true; it will then prompt you to remove a warp.
-        //if file_check is true, then it will check the file for duplicates, it wil re-write the second warp name and append "(1)"; then save to file
+        // if it finds a duplicate, return true; it will then prompt you to remove a
+        // warp.
+        // if file_check is true, then it will check the file for duplicates, it wil
+        // re-write the second warp name and append "(1)"; then save to file
         return false;
     }
 
-    public void SetWarp () {
-        //first check if warp nbame already exists, if it does - then send message - delete warp or rename your warp
-        //Add to warp_dict.add(new String[] {warp_name, warp_cord_x, warp_cord_y, warp_cord_z});
-        //then save to file 
+    public void SetWarp() {
+        // first check if warp nbame already exists, if it does - then send message -
+        // delete warp or rename your warp
+        // Add to warp_dict.add(new String[] {warp_name, warp_cord_x, warp_cord_y,
+        // warp_cord_z});
+        // then save to file
     }
 
-    public void DeleteWarp () {
-        //Find Warp in warp_dict.getIndexOf("WarpName") and delete warp.dict.get(index); then save to file
+    public void DeleteWarp() {
+        // Find Warp in warp_dict.getIndexOf("WarpName") and delete
+        // warp.dict.get(index); then save to file
     }
 
-    public String[] LoadWarp (String warp_name) {
-        //Find Warp in warp_dict.getIndexOf("WarpName") and return warp.dict.get(index); then have temp = the return, so i can do temp[1][2][3] to get coordinates for warp or Array.toString(warp_dict.get(index));
+    public String[] LoadWarp(String warp_name) {
+        // Find Warp in warp_dict.getIndexOf("WarpName") and return
+        // warp.dict.get(index); then have temp = the return, so i can do temp[1][2][3]
+        // to get coordinates for warp or Array.toString(warp_dict.get(index));
         return null;
     }
 
     public void ArrayListToFile() {
-        //write warp_dict to file
+        // write warp_dict to file
     }
-
-    
 
     public static void SavePos(String filename, String PosName, String Cords) { // Eventually Cords will be of type Vec3
         System.out.println("Saving Pos");
