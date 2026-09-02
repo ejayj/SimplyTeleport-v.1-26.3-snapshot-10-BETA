@@ -13,13 +13,7 @@ import java.io.RandomAccessFile;
 import java.util.Collections;
 
 //TODO:
-//Vec3 to String Array and Vice Versa
 // Final methods for Main minecraft Get/Set warp, Del Warp; Before copying into mod file.
-// CheckDuplicates ->
-// SetWarp -> done -> SetWarp
-// DeleteWarp -> Done -> DeleteWarp
-// LoadWarp - done -> FindWarpCords
-// ArrayListToFile -> done -> WriteWarpDictToFile
 
 //Set Up the flow:
 // 1 Load/check for file upon mod initialization - check for dupes and rewrite them -> Save file as ArrayList - > Write ArrayList to file to reformate file
@@ -30,29 +24,46 @@ import java.util.Collections;
 
 // Once this flow is done, place this in mod package as separate file.
 
+//check in mod
+
+//done
+//Vec3 to String Array and Vice Versa -> Done -> Vec3toArray and ArraytoVec3
+// CheckDuplicates -> done -> CheckDuplicates()
+// SetWarp -> done -> SetWarp
+// DeleteWarp -> Done -> DeleteWarp
+// LoadWarp - done -> FindWarpCords
+// ArrayListToFile -> done -> WriteWarpDictToFile
+
+
+
 public class test {
 
-    ArrayList<String[]> warp_dict = new ArrayList<String[]>();
+    //update this as needed
     String filename = "filename.txt";
+
+    //do not update this
+    ArrayList<String[]> warp_dict = new ArrayList<String[]>();
+    boolean FirstRun = true;
 
     public static void main(String[] args) {
 
+        test instance = new test(); //necessary is directly calling non-static methods.
+        instance.initialize();
         // Find_or_CreateFile();
         // ReadFile();
         // WriteFile();
 
         // SavePos(filename, "Warp A", "1,2,3");
 
-        String filename = "filename.txt";
-        String warp_sel = "a";
-        test instance = new test(); // allows running of non-static methods. [classname] instance = new
-                                    // [ClassName]();
-        String result = instance.CheckFile(filename); // will create a buffer method so i can eliminate filename
-        System.out.println(result);
+        //String filename = "filename.txt";
+        //tring warp_sel = "a";
+        ; // allows running of non-static methods. [classname] instance = new // [ClassName]();
+        //String result = instance.CheckFile(filename); // will create a buffer method so i can eliminate filename
+        //System.out.println(result);
 
-        instance.PrintArrayList();
-        var test = instance.FindWarpCords(warp_sel);
-        System.out.println(test); /// requires to string func. eventually make to vec
+        //instance.PrintArrayList();
+        //var test = instance.FindWarpCords(warp_sel);
+        //System.out.println(test); /// requires to string func. eventually make to vec
         // var warpcords = instance.FindWarpCords(warp_sel);
         // System.err.println(Arrays.toString(warpcords));
         // instance.PrintArrayList();
@@ -60,12 +71,21 @@ public class test {
         // int index = instance.findWarpIndex("abc");
         // String[] warpchoice = warp_dict.get(index);
         // instance.ReturnArrayCords();
-        instance.WriteWarpDictToFile(filename);
+        //instance.WriteWarpDictToFile(filename);
 
         // instance.DeleteWarp("WarpA");
         // instance.WriteWarpDictToFile(filename);
         //String[] new_Warp = { "TestWarp", "24.2", "32.4", "32.3" };
         //instance.SetWarp(new_Warp);
+    }
+
+    public void initialize() {
+        if(FirstRun) {
+            //var result = CheckFile(filename);
+            CheckFile(filename);
+            WriteWarpDictToFile(filename);
+            FirstRun=false;
+        }
     }
 
     public static void Find_or_CreateFile() {
@@ -322,6 +342,26 @@ public class test {
                 // String[] a = warp_dict.get(i);
             }
         }
+    }
+
+    public void Vec3toArray(String[] vec, String warpname) { //takes in Vec 3, puts it to an array format to save warp... needs to pass name as well.
+        //Double[] TempArray = {vex.getX, vec.getY, vec.getZ};
+        //String[] new_warp = ["warpname"]+TempArray;
+
+        //calls SetWarp next to save warp??
+        //setwarp(new_warp);
+        //return result to mc?
+    }
+
+    //
+
+    public Double[] ArrayToVec3(String[] warp_cords) { //takes in warp cords and dishes out vec 3 from warp. Typically will be used for a getwarp.
+
+        //Vec3 outputwarp;
+        //outputwarp.x = warp[1];
+        //outputwarp.y = warp[2];
+        //outputwarp.z = warp[3];
+        return null;
     }
 
     public void GetArrayCoordinates(String arrayname) {
