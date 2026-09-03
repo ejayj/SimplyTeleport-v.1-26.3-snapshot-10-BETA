@@ -59,6 +59,13 @@ public class SpawnCommand implements ModInitializer {
                     .executes(SpawnCommand::warp));
         });
 
+        //Support.test_static(); //this works
+        //Support.test_NoStatic(); //cant refer non static variables
+        
+        //notes: be sure to run server, not client.
+        Support instance = new Support();
+        instance.test_NoStatic();
+
     }
 
     // actual command code
@@ -145,7 +152,7 @@ public class SpawnCommand implements ModInitializer {
         return 1;
     }
 
-    private static int savepos(CommandContext<CommandSourceStack> context) throws CommandSyntaxException{
+    private static int savepos(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var player = context.getSource().getPlayer();
 
         if (player instanceof ServerPlayer serverPlayer) {
