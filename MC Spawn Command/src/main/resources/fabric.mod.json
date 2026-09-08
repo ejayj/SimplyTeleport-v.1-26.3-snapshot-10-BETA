@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "spawncmd",
-	"version": "{1.0.0}",
+	"version": "1.0-26.3",
 	"name": "SpawnCommand",
 	"description": "Simple Command for Spawn",
 	"authors": [
@@ -34,8 +34,8 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.19.3",
-		"minecraft": ">=6.3-snapshot-10",
+		"minecraft": ">=26.3-pre.2",
 		"java": ">=25",
-		"fabric-api": ">=0.158.3+26.3"
+		"fabric-api": ">=0.159.4+26.3"
 	}
 }

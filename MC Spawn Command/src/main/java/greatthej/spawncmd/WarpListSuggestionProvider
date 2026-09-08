@@ -1,0 +1,18 @@
+public class WarpListSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
+	@Override
+	public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+		CommandSourceStack source = context.getSource();
+
+		// Thankfully, the ServerCommandSource has a method to get a list of player names.
+		//Collection<String> playerNames = source.getOnlinePlayerNames();
+		Collection<String> Warps = Support.getWarpDict();
+
+		// Add all player names to the builder.
+		for (String Warps : Warps) {
+			builder.suggest(Warps);
+		}
+
+		// Lock the suggestions after we've modified them.
+		return builder.buildFuture(); //may need to make this dynamic. if someone adds a warp, it should show up here in real time
+	}
+}

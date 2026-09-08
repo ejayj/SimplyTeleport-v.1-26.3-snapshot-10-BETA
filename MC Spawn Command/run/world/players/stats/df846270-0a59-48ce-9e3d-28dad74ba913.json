@@ -1,18 +1,33 @@
 {
   "stats": {
     "minecraft:custom": {
-      "minecraft:sprint_one_cm": 425,
-      "minecraft:time_since_rest": 191,
-      "minecraft:fall_one_cm": 225,
-      "minecraft:walk_one_cm": 185,
-      "minecraft:total_world_time": 191,
-      "minecraft:leave_game": 1,
-      "minecraft:fly_one_cm": 1696,
-      "minecraft:sneak_time": 9,
-      "minecraft:play_time": 191,
-      "minecraft:jump": 8,
-      "minecraft:time_since_death": 191
+      "minecraft:time_since_rest": 200,
+      "minecraft:walk_one_cm": 30063,
+      "minecraft:leave_game": 21,
+      "minecraft:walk_under_water_one_cm": 1526,
+      "minecraft:damage_taken": 3397,
+      "minecraft:play_time": 564780,
+      "minecraft:damage_dealt": 25,
+      "minecraft:jump": 233,
+      "minecraft:time_since_death": 0,
+      "minecraft:sprint_one_cm": 24166,
+      "minecraft:fall_one_cm": 5925,
+      "minecraft:total_world_time": 564780,
+      "minecraft:fly_one_cm": 32538,
+      "minecraft:walk_on_water_one_cm": 4798,
+      "minecraft:sneak_time": 12,
+      "minecraft:climb_one_cm": 114,
+      "minecraft:deaths": 13
+    },
+    "minecraft:picked_up": {
+      "minecraft:dirt": 9
+    },
+    "minecraft:killed_by": {
+      "minecraft:skeleton": 5,
+      "minecraft:creeper": 1,
+      "minecraft:spider": 1,
+      "minecraft:zombie": 5
     }
   },
-  "DataVersion": 5015
+  "DataVersion": 5018
 }

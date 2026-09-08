@@ -1,4 +1,6 @@
 package greatthej.spawncmd;
+//import static greatthej.spawncmd.WarpDocs.warp_dict;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -12,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.io.RandomAccessFile;
 import java.util.Collections;
+import net.fabricmc.loader.api.FabricLoader;
 
 //TODO:
 // Final methods for Main minecraft Get/Set warp, Del Warp; Before copying into mod file.
@@ -34,20 +37,62 @@ import java.util.Collections;
 // DeleteWarp -> Done -> DeleteWarp
 // LoadWarp - done -> FindWarpCords
 // ArrayListToFile -> done -> WriteWarpDictToFile
+//Get Warps
+ class WarpDocs {
+    private static String filename_input = "warplist.txt";
+    
+    //do not update this
+    private static Path myfilepath=FabricLoader.getInstance().getConfigDir().resolve(filename_input);
+    private static String filename=myfilepath.toString();
+    private static ArrayList<String[]> warp_dict = new ArrayList<String[]>();
 
-public class Support {
+    
+    private static boolean FirstRun = true;
+
+    public static boolean get_FirstRun(){
+        return WarpDocs.FirstRun;
+    }
+    
+    public static void set_FirstRun(boolean Run){
+        WarpDocs.FirstRun=Run;
+    }
+
+    public static Path get_FilePath(){
+        return WarpDocs.myfilepath;
+    }
+
+    public static String get_FilePathString(){
+        return WarpDocs.filename;
+    }
+
+    public static ArrayList<String[]> get_Warp_Dict(){
+        return WarpDocs.warp_dict;
+    }
+
+    public static void set_Warp_Dict(ArrayList<String[]> inputDict){
+        WarpDocs.warp_dict=inputDict;
+    }
+
+    }
+
+public class Support extends WarpDocs {
 
     //update this as needed
-    String filename = "filename.txt";
+    //String filename = "warplist.txt";
+    // String filename_input = "warplist.txt";
+    
+    // //do not update this
+    // Path myfilepath=get_FilePath();
+    // String filename=get_FilePathString();
+    // //ArrayList<String[]> warp_dict = WarpDocs.get_Warp_Dict();
 
-    //do not update this
-    ArrayList<String[]> warp_dict = new ArrayList<String[]>();
-    boolean FirstRun = true;
+    
+    // boolean FirstRun = true;
 
     public static void main(String[] args) {
 
-        Support instance = new Support(); //necessary is directly calling non-static methods.
-        instance.initialize();
+        //Support instance = new Support(); //necessary is directly calling non-static methods.
+        //initialize();
         // Find_or_CreateFile();
         // ReadFile();
         // WriteFile();
@@ -78,12 +123,50 @@ public class Support {
         //instance.SetWarp(new_Warp);
     }
 
-    public void initialize() {
+    public static void initialize() { //forgot the purpose of this. I think it was to do a check file, but writewarpdicttofile is automatically checking file
+        boolean FirstRun=WarpDocs.get_FirstRun();
+        Path myfilepath=WarpDocs.get_FilePath();
+        String filename=WarpDocs.get_FilePathString(); 
+
         if(FirstRun) {
-            //var result = CheckFile(filename);
-            CheckFile(filename);
-            WriteWarpDictToFile(filename);
+            //temp setting
+            // String[] new_Warp = { "TestWarp", "24.2", "32.4", "32.3" };
+            // warp_dict.add(new_Warp);
+            
+
+        //Find or create file
+        try {
+            //create if it does not exist
+            if(Files.notExists(myfilepath)) {
+                Files.createFile(myfilepath);
+                if(!Files.notExists(myfilepath)){
+                    System.out.println("Warp Config file created successfully!");
+                    System.out.println(myfilepath);
+                    System.out.println(myfilepath.toString());
+                }
+            }
+
+            //Send message if found
+            System.out.println("Warp Config file already exists");
+            System.out.println(myfilepath);
+            System.out.println(myfilepath.toString());
+            //Set Pathname To Support.java commands
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+            //var result = CheckFile(filename); //wrrite warp dict to file does this 
+
+            //set warp file to this path
+            //warp_config_file=filepath;
+            
+            //filepath -> filename string? 
+
+            WriteWarpDictToFile();
+            PrintArrayList();
             FirstRun=false;
+        } else {
+        WriteWarpDictToFile();
         }
     }
 
@@ -101,7 +184,7 @@ public class Support {
     }
 
     public void Find_or_CreateFile() {
-
+        var filename = WarpDocs.get_FilePathString();
         System.out.println("Find_or_CreateFile");
         Path file = Path.of(filename);
         try {
@@ -119,6 +202,7 @@ public class Support {
     }
 
     public void ReadFile() {
+        var filename=WarpDocs.get_FilePathString();
         System.out.println("ReadFile()");
         try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
             String line;
@@ -133,6 +217,7 @@ public class Support {
 
     public void FindOrCreateFile() {
         System.out.println("WriteFile()");
+        var filename=WarpDocs.get_FilePathString();
         try {
             File file = new File(filename);
             if (file.createNewFile()) {
@@ -147,6 +232,7 @@ public class Support {
     }
 
     public void WriteFile() {
+        var filename=WarpDocs.get_FilePathString();
         System.out.println("WriteFile()");
         try {
             FileWriter myWriter = new FileWriter(filename, true);
@@ -168,7 +254,9 @@ public class Support {
 
     }
 
-    public String CheckFile(String filename) { // checks that file is in proper [] array format
+    public static String CheckFile() { // checks that file is in proper [] array format
+        var filename=WarpDocs.get_FilePathString();
+
         if (CheckFileLength(filename) == 0) {
             System.out.println("File is invalid - File is empty");
             return "File is empty";
@@ -187,6 +275,7 @@ public class Support {
                 }
             } catch (IOException e) {
                 System.out.println("Error reading file 1 " + e.getMessage());
+                return "Error reading file"+e.getMessage();
             }
         }
 
@@ -196,7 +285,7 @@ public class Support {
         return "File is valid";
     }
 
-    public String CheckLine(String line, BufferedReader br) {// checks that line is in proper [] array format
+    public static String CheckLine(String line, BufferedReader br) {// checks that line is in proper [] array format
         try {
 
             // System.out.println("we reach here" + line);
@@ -307,7 +396,8 @@ public class Support {
         return "File is valid";
     }
 
-    public void LoadLineToArray(String[] warp_info) { // loads file into array
+    public static void LoadLineToArray(String[] warp_info) { // loads file into array
+        var warp_dict=WarpDocs.get_Warp_Dict();
         String[] temp_Array = new String[warp_info.length];
         for (int i = 0; i < warp_info.length; i++) { // check if array has less than 4 elements
             if (i == 0) {
@@ -332,6 +422,7 @@ public class Support {
 
         // Collections.addAll(warp_dict, temp_Array); // add temp array to warp_dict1
         warp_dict.add(temp_Array); // add temp array to warp_dict
+        WarpDocs.set_Warp_Dict(warp_dict); //send back to global variable
         // System.out.println("Loaded line into array - new warp dict: " +
         // Arrays.toString(temp_Array)); // print temp
         // array
@@ -343,7 +434,10 @@ public class Support {
         // im having trouble rpint array list
     }
 
-    public void PrintArrayList() {// PrintsArrayList
+    public static String PrintArrayList() {// PrintsArrayList
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        ArrayList<String> ListWarps=new ArrayList<>();
+
         if (Warp_Dict_isEmpty()) {
             System.out.println("WarpDict is Empty");
 
@@ -352,8 +446,62 @@ public class Support {
             for (int i = 0; i < warp_dict.size(); i++) {
                 System.out.println(Arrays.toString(warp_dict.get(i)));
                 // String[] a = warp_dict.get(i);
+                ListWarps.add(Arrays.toString(warp_dict.get(i)));
+
             }
         }
+        return ListWarps.toString();
+    }
+
+    public static String ListWarps() {// PrintsArrayList
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        String WarpList="";//"&6 Listing Warps!'\n";
+
+        if (Warp_Dict_isEmpty()) {
+            System.out.println("WarpDict is Empty");
+
+        } else {
+            System.out.println("Printing ArrayList");
+            for (int i = 0; i < warp_dict.size(); i++) {
+                String WarpName=warp_dict.get(i)[0];
+                WarpList+=WarpName+"\n";
+            }
+        }
+        return WarpList;
+    }
+
+    public static ArrayList<String> getWarpDict() {// PrintsArrayList
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        ArrayList<String> WarpList=new ArrayList<String>();
+
+        if (Warp_Dict_isEmpty()) {
+            System.out.println("WarpDict is Empty");
+
+        } else {
+            System.out.println("Printing ArrayList");
+            for (int i = 0; i < warp_dict.size(); i++) {
+                String WarpName=warp_dict.get(i)[0];
+                WarpList.add(WarpName);
+            }
+        }
+        return WarpList;
+    }
+
+    public static String Warp_info() {// PrintsArrayList
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        String WarpList="§6Listing Warps!\n=========";
+
+        if (Warp_Dict_isEmpty()) {
+            System.out.println("WarpDict is Empty");
+
+        } else {
+            System.out.println("Printing ArrayList");
+            for (int i = 0; i < warp_dict.size(); i++) {
+                String WarpName=warp_dict.get(i)[4]; //this is not setup yet; but im thinking it will have who created it and when.
+                WarpList+="\n§a"+WarpName;
+            }
+        }
+        return WarpList;
     }
 
     public void Vec3toArray(String[] vec, String warpname) { //takes in Vec 3, puts it to an array format to save warp... needs to pass name as well.
@@ -382,7 +530,7 @@ public class Support {
     }
 
     public Double[] ReturnWarpCords(int Warp_Dict_Index) {
-
+        var warp_dict=WarpDocs.get_Warp_Dict();
         // int index = instance.findWarpIndex("abc");
 
         // String[] warpchoice = warp_dict.get(Warp_Index);
@@ -391,9 +539,11 @@ public class Support {
         return cords;
     }
 
-    public Double[] FindWarpCords(String warpname) {
+    public static Double[] FindWarpCords(String warpname) { //finds them if in the warp dict already
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        //var filename=WarpDocs.get_FilePathString();
 
-        if (Warp_Dict_isEmpty() && File_isEmpty(filename)) {
+        if (Warp_Dict_isEmpty() && File_isEmpty()) {
             System.err.println("Error, there are no warps in file/Dict! Error " + 7712); // code 7712 means nothing is
                                                                                          // there
             return null; // code meaning no warps in file.
@@ -412,7 +562,8 @@ public class Support {
         return cords;
     }
 
-    public int findWarpIndex(String warpname) { // returns int of indesx
+    public static int findWarpIndex(String warpname) { // returns int of indesx
+        var warp_dict=WarpDocs.get_Warp_Dict();
 
         // warp_dict.indexOf("String");
         for (int i = 0; i < warp_dict.size(); i++) {
@@ -428,20 +579,20 @@ public class Support {
         return 77712; // my failure code
     }
 
-    public Double[] ReturnArrayCords(String[] array) { // eventually return Array Cords as Vec3
+    public static Double[] ReturnArrayCords(String[] array) { // eventually return Array Cords as Vec3
 
         Double x = Double.parseDouble(array[1]);
         Double y = Double.parseDouble(array[2]);
         Double z = Double.parseDouble(array[3]);
 
         Double[] Warp_cords = { x, y, z };
-
+        System.out.println(Arrays.toString(Warp_cords));
         // Eventually, Vec3 warp_cords.x = "" "" "" and return Vec3 Warp_Cords
         return Warp_cords;
     }
 
-    public boolean CheckDuplicates() { // checks for duplicate warp names, appends (1) to it if it finds one and
-                                       // returns true;
+    public static ArrayList<String> CheckDuplicates() { // checks for duplicate warp names, appends (1) to it if it finds one and returns true;
+        var warp_dict=WarpDocs.get_Warp_Dict();
         System.out.println("Checking for duplicates in array");
 
         ArrayList<String> duplicate_names = new ArrayList<String>();
@@ -475,10 +626,10 @@ public class Support {
                     duplicates = true;
 
                     String[] TempWarp = warp_dict.get(j);
-                    TempWarp[0] = TempWarp[0] + "(1)"; // Appends (1) to duplicate name.
+                    TempWarp[0] = TempWarp[0] + "_1"; // Appends (1) to duplicate name.
 
                     if (duplicate_names.contains(TempWarp[0])) {
-                        TempWarp[0] = TempWarp[0] + "(1)"; // appends an extra 1 to warp name
+                        TempWarp[0] = TempWarp[0] + "_1"; // appends an extra 1 to warp name
                     }
                     warp_dict.set(j, TempWarp);
 
@@ -491,17 +642,20 @@ public class Support {
             }
         }
 
+        //save to warp dict
+        WarpDocs.set_Warp_Dict(warp_dict);
+
         if (duplicates) {
             System.out.println("Successfully checked for duplicates and updated file");
             System.out.println(duplicate_names.toString());
-            return true;
+            return duplicate_names;
         } else if (duplicate_names.isEmpty()) {
             System.out.println("No duplicates found");
-            return false;
+            return null;
         } else {
             System.err.println("Error, duplicate names is not empty yet no duplicates have been reported: ");
             System.err.println(duplicate_names.toString());
-            return false;
+            return null;
         }
 
         // if it finds a duplicate, return true; it will then prompt you to remove a
@@ -525,8 +679,8 @@ public class Support {
         }
     }
 
-    public boolean SetWarp(String[] warp_array) {
-
+    public boolean old_SetWarp(String[] warp_array) {
+        var warp_dict=WarpDocs.get_Warp_Dict();
         System.out.println("Attempting to add warp: " + warp_array[0]);
 
         // check array if its correct format
@@ -542,12 +696,12 @@ public class Support {
         // if warp format is valid and not a duplicate, add warp to dict
         System.out.println("Adding warp " + warp_array[0] + " ...");
         warp_dict.add(warp_array);
-
+        WarpDocs.set_Warp_Dict(warp_dict); //save warp dict
         // check if warp was added to dict
         if (FindWarpCords(warp_array[0]) != null) { // if FindWarpCords does not pull up null entry; meaning it is in
                                                     // dict
             System.out.println("Successfully added warp: " + warp_array[0]);
-            WriteWarpDictToFile(filename);
+            WriteWarpDictToFile();
             return true;
         }
 
@@ -591,19 +745,22 @@ public class Support {
         return true;
     }
 
-    public boolean DeleteWarp(String warp_name) { // deletes warp, saves to file
+    public static boolean DeleteWarp(String warp_name) { // deletes warp, saves to file
+        var warp_dict=WarpDocs.get_Warp_Dict();
         System.out.println("Attempting To Delete Warp: " + warp_name + "...");
 
         int index = findWarpIndex(warp_name);
         if (index == 77712 || index == 77713) {
             System.err.println("Error, unable to find warp: " + warp_name + " In Warp Delete. Error code: " + index);
+
             return false;
         }
         warp_dict.remove(index);
+        WarpDocs.set_Warp_Dict(warp_dict);
 
         if (FindWarpCords(warp_name) == null) {
             System.out.println("Warp Successfully Deleted");
-            WriteWarpDictToFile(filename);
+            WriteWarpDictToFile();
             return true;
         } else {
             System.err.println(
@@ -616,6 +773,7 @@ public class Support {
                                                                                                                     // that
                                                                                                                     // shouldnt
                                                                                                                     // be
+                                                                                                                    
             return false; // unsuccessful, warp still there for some reason?
         }
         // Find Warp in warp_dict.getIndexOf("WarpName") and delete
@@ -633,7 +791,41 @@ public class Support {
         // write warp_dict to file
     }
 
-    public static void SavePos(String filename, String PosName, String Cords) { // Eventually Cords will be of type Vec3
+    public static String setWarp(String WarpName, String[] Cords) {
+        System.out.println("Saving Pos");
+
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        String[] Warp = { WarpName, Cords[0], Cords[1], Cords[2]};
+
+        System.out.println("printing passedd warp array\n "+Arrays.toString(Warp));
+        warp_dict.add(Warp);
+        WarpDocs.set_Warp_Dict(warp_dict);
+        WriteWarpDictToFile();
+
+        var warpIndex = findWarpIndex(WarpName);
+
+        if(warpIndex!=77712 && warpIndex>=0) {
+            System.out.println("Successfully Saved Pos");
+            System.out.println(warpIndex);
+
+            //Check for Duplicates
+            ArrayList<String> results=CheckDuplicates();
+            if(results!=null){
+                //System.out.println("printing rsults");
+                //System.out.println(results.getLast());
+                return results.getLast(); //send new warp name
+            }
+
+            return "true";//we send string boolean so we can return whatever results naming convention we would like from CheckDuplicates
+        } else {
+            System.out.println("Could Not Saved Pos");
+            return "false";
+        }
+    } 
+    public static void SavePos(String PosName, String Cords) { // Eventually Cords will be of type Vec3
+        var filename=get_FilePathString();
+        var warp_dict=WarpDocs.get_Warp_Dict();
+
         System.out.println("Saving Pos");
 
         String[] Warp = { PosName, Cords };
@@ -661,6 +853,13 @@ public class Support {
             myWriter.close();
 
             System.out.println("Successfully wrote to the file.");
+            
+            warp_dict.add(Warp);
+            WarpDocs.set_Warp_Dict(warp_dict);
+            WriteWarpDictToFile();
+            //check for if this worked
+            //findWarpPos
+
         } catch (IOException e) {
             System.out.println("An error occurred.");
             e.printStackTrace();
@@ -707,7 +906,8 @@ public class Support {
         return 0;
     }
 
-    public boolean File_isEmpty(String filename) {
+    public static boolean File_isEmpty() {
+        var filename=WarpDocs.get_FilePathString();
         try {
             RandomAccessFile raf = new RandomAccessFile(filename, "r");
             long fileLength = raf.length();
@@ -728,28 +928,33 @@ public class Support {
         }
     }
 
-    public boolean Warp_Dict_isEmpty() {
+    public static boolean Warp_Dict_isEmpty() {
+        var warp_dict=WarpDocs.get_Warp_Dict();
+
         if (warp_dict.size() == 0) {
             return true;
         }
         return false;
     }
 
-    public Object WriteWarpDictToFile(String filename) {
-
+    public static boolean WriteWarpDictToFile() {
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        
         // check if dict is empty
         if (warp_dict.size() == 0) { // check if dict is empty. try to fill if it is.
-            String result = CheckFile(filename);
+            String result = CheckFile();
             System.out.println(result);
             // abort
             if (warp_dict.size() == 0) {
-                System.out.print("Dict is empty. Please check file to ensure no data is erased!");
+                System.out.println("Dict is empty. Please check file to ensure no data is erased!");
 
-                if (File_isEmpty(filename)) {
-                    System.out.print("File is empty. Please check file to ensure no data is erased!");
-                    return null;
+                if (File_isEmpty()) {
+                    System.out.println("File is empty. Please check file to ensure no data is erased!");
+                    System.out.println("File and warpdict is empty.");
+                    return true;
                 }
-                return null;
+                System.err.println("Warp dict is empty, but file is not empty (may be too shot of file). Please check file.");
+                return false;
             }
         }
 
@@ -757,12 +962,15 @@ public class Support {
         // System.out.println("File not empty? File size is: "+CheckFileLength(filename)
         // );
         // if dict not empty, write dict to file. first, save old file.
-        WriteWarps(filename);
+        WriteWarps();
         // WriteFile2(filename, null);
-        return null;
+        return true;
     }
 
-    public void WriteWarps(String filename) {
+    public static void WriteWarps() {
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        var filename = WarpDocs.get_FilePathString();
+        
         System.out.println("Writing Warps To File: " + filename);
         try {
             FileWriter myWriter = new FileWriter(filename, false);
@@ -779,7 +987,9 @@ public class Support {
         }
     }
 
-    public void WriteFile2(String filename, String[] single_warp_array) {
+    public void WriteFile2(String[] single_warp_array) {
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        var filename=WarpDocs.get_FilePathString();
         System.out.println("WriteFile()");
         try {
             FileWriter myWriter = new FileWriter(filename, false);
@@ -793,5 +1003,9 @@ public class Support {
         }
     }
 
+    
+
 
 }
+
+
