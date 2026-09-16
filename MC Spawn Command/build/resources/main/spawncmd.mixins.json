@@ -3,7 +3,7 @@
 	"package": "greatthej.spawncmd.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ExampleMixin"
+		"MinecraftServerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

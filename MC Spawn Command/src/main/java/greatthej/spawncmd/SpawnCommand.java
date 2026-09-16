@@ -1,19 +1,29 @@
 package greatthej.spawncmd;
 
 import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.Collection;
+
 import org.slf4j.Logger;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -22,15 +32,23 @@ import net.minecraft.server.level.ServerPlayer;
 
 
 //TODO:
-//We need to get Warp Suggestions Working for /warp <warpName>
-
 //make warp help command
-//how to make descrptors for each wapr command
-//make sure there are warp errors
+//make config file (json?)
+//test & clean code
+// publish github and modrinth; rename/remarket
 
-//maybe make every command of type /warp? 
-//for example, /warp list, /warp set, /warp delete [name], /warp home, /warp [name]; and later, maybe /warp [name] info
-//this will require //  fix warp spawn suggestions
+//NOTES:
+//It works!!! I can see the warp list.txt file
+//this means the user can edit the config file as needed!A Json helper would be helpful here.
+//make config file for custom help message, join message, repeating message, tick interval, and to turn each of these items on or off
+
+//Publication TODO:
+
+
+//ideas
+//how to make descrptors for each wapr command so when other mods calls /help my command, they can see it.
+//make sure there are warp errors
+//try to overide help command
 
 
 public class SpawnCommand implements ModInitializer {
@@ -38,6 +56,11 @@ public class SpawnCommand implements ModInitializer {
     // required abstract methods
     public static final String MOD_ID = "spawncmd";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    //auto message
+    private static final int SECONDS_INTERVAL = 60*5; // Change this to your desired interval 
+    private static final int TICKS_INTERVAL = SECONDS_INTERVAL * 20; 
+    private int tickCounter = 0;
 
     //Initialize Warp Command Mod
     Support instance = new Support();
@@ -55,66 +78,84 @@ public class SpawnCommand implements ModInitializer {
         // register commmnd here
         //notes: be sure to run server, not client.
 
+        //****************** */
+        //Base Commands
+        //****************** */
+        ServerTickEvents.END_SERVER_TICK.register(this::onServerTick); //auto message
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            // Get the player instance safely
+            var player = handler.getPlayer();
+            String playerName = player.getGameProfile().name();
+
+            // Send a private welcome message directly to that specific player
+            player.sendSystemMessage(Component.literal("§6Welcome back, §e" + playerName + "§6! Enjoy your stay."));
+            player.sendSystemMessage(Component.literal("§7Type §b/help §7to see available server commands."));
+        });
+
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { //teleport to spawn
             dispatcher.register(Commands.literal("spawn")
                     .executes(SpawnCommand::spawn));
         });
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { // if - bed?
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { // teleport to bed; Check if there's a bed?
             dispatcher.register(Commands.literal("home")
                     .executes(SpawnCommand::home));
         });
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            dispatcher.register(Commands.literal("setWarp")
-                .then(Commands.argument("WarpName", StringArgumentType.string())
-                    .executes(SpawnCommand::setWarp)));
-                // .then(Commands.argument("Optional: \"[X],[Y],[Z]\"", StringArgumentType.string())
-                //     //.suggests(new PlayerSuggestionProvider())
-				// 			.executes(SpawnCommand::setWarp))));
-        });
-
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            dispatcher.register(Commands.literal("delWarp")
-                .then(Commands.argument("WarpName", StringArgumentType.string()) //.suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
-                    //.suggests(WarpListSuggestionProvider.suggestedStrings())
-                    //.suggests(new SuggestionProvider<CommandSourceStack>().getSuggestions(WarpListSuggestionProvider))
-                    //.suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
-                    .executes(SpawnCommand::DeleteWarp)));
-        });
-
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            dispatcher.register(Commands.literal("WarpList")
-                    .executes(SpawnCommand::listWarps));
-        });
-
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { // if - bed?
-            dispatcher.register(Commands.literal("warp")//WarpListSuggestionProvider
-                .then(Commands.argument("WarpName", StringArgumentType.string()) //.suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
-                    //.suggests(new WarpListSuggestionProvider()) //work on this next
-                    .executes(SpawnCommand::warp)));
-        });
-                // .then(Commands.argument("WarpName", StringArgumentType.string())
-                //             .executes(SpawnCommand::warp)
-                // .then(Commands.argument("remove", StringArgumentType.string())
-				// 			.executes(SpawnCommand::DeleteWarp)
-                // .then(Commands.argument("set", StringArgumentType.string())
-				// 			.executes(SpawnCommand::setWarp)
-                // .then(Commands.argument("list", StringArgumentType.string())
-				// 			.executes(SpawnCommand::listWarps)
-                // .then(Commands.argument("home", StringArgumentType.string())
-				// 			.executes(SpawnCommand::home)))))));
-                //.then(Commands.literal("sub_command_two").executes(ExampleModCommands::executeSubCommandTwo)));
-       // });
-
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { 
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { //make op - for debug
             dispatcher.register(Commands.literal("makeop")
                     .executes(SpawnCommand::makeop));
         });
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { //go to warp[]
+            dispatcher.register(Commands.literal("warp")
+                .then(Commands.argument("WarpName", StringArgumentType.string()) 
+                    .suggests(new WarpListSuggestionProvider())
+                    .executes(SpawnCommand::warp)));
+        });
+
+        
+
+        //****************** */
+        //WARP COMMANDS
+        //****************** */
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { //SetWarp 
+            dispatcher.register(Commands.literal("setwarp") 
+                .then(Commands.argument("WarpName", StringArgumentType.string())
+                    .executes(SpawnCommand::setWarp)));
+                        
+        });
+
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { //deleteWarp
+            dispatcher.register(Commands.literal("delwarp")
+                .then(Commands.argument("WarpName", StringArgumentType.string())
+                    .suggests(new WarpListSuggestionProvider())
+                    .executes(SpawnCommand::DeleteWarp)));
+        });
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { //list warp
+            dispatcher.register(Commands.literal("listwarps") //list warp page 1
+                    .executes(SpawnCommand::listWarps_page1)
+                .then(Commands.argument("page", IntegerArgumentType.integer()) //list warp page
+                        .executes(SpawnCommand::listWarps_pageX))
+                .then(Commands.argument("all", StringArgumentType.string()) //list all warps
+                        .executes(SpawnCommand::listWarps_all)));
+        }); 
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { //deleteWarp
+            dispatcher.register(Commands.literal("helpw")
+                    .executes(SpawnCommand::warphelp));
+        });
+
     }
 
+    //****************** */
     // actual command code
+    //****************** */
 
     private static int home(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var player = context.getSource().getPlayer();
@@ -131,14 +172,13 @@ public class SpawnCommand implements ModInitializer {
             
             if (respawnPos != null) {
                 // Extract the BlockPos from the configuration object
-                BlockPos respawn = respawnPos.respawnData().pos(); //respawnPos.pos();
+                BlockPos respawn = respawnPos.respawnData().pos(); 
                 System.out.println("Found player spawn at: " + respawnPos);
                 String commandToRun = "tp @p " + respawn.getX() + " " + respawn.getY() + " " + respawn.getZ();
                 dispatcher.execute(commandToRun, context.getSource().withPermission(PermissionSet.ALL_PERMISSIONS));
                 context.getSource().sendSuccess(() -> Component.literal("successfuly set home"), false);
                 return 1;
             } else {
-                //System.out.println("Player has no custom bed/anchor spawn set.");
                 context.getSource().sendFailure(Component.literal("not successfull, no bed?"));
                 return 0;
             }
@@ -184,7 +224,7 @@ public class SpawnCommand implements ModInitializer {
             String WarpName = StringArgumentType.getString(context, "WarpName");
 
             var result=Support.setWarp(WarpName, cords);
-
+            
             //error saing warp (warp was not found after saving it)
             if(result==null || result=="false") {
                 System.err.println("Error saving warp occured");
@@ -203,8 +243,7 @@ public class SpawnCommand implements ModInitializer {
             context.getSource().sendSuccess(() -> Component.literal("Saved warp %s".formatted(WarpName)+" "+ResponseLocation), false);
             return 1;
         }
-        // save to json
-        // requires name of position - "setwarp"
+
         context.getSource().sendFailure(Component.literal("Error saving warp; no warp name"));
         return 0;
     }
@@ -222,18 +261,82 @@ public class SpawnCommand implements ModInitializer {
             }
     }
 
-    private static int listWarps(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        String result=Support.ListWarps();
+    private static int listWarps_all(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        String all = StringArgumentType.getString(context, "all"); //get string input labeled "all"
 
+        if(!all.equals("all")) { //make sure input says "all"; this is all it should be. /listwarps all or /listwarps page (then a different method is called)
+            System.err.println("Error Listing WarpsAll, incorrect string");
+            context.getSource().sendFailure(Component.literal("must type /listwarp 'all' or a [Page Number]! ")); //.withStyle(ChatFormatting.RED)
+            return 0;
+        }
+        
+        //get warp list
+        String WarpList =  Support.ListWarps();
+
+        //check if no warps are found
+        if(WarpList==null) {
+            String result2="No Warps Found!";
+            System.err.println("Error Listing Warps...No Warps Found!");
+            context.getSource().sendFailure(Component.literal(result2)); //.withStyle(ChatFormatting.RED)
+            return 0;
+        }
+
+        context.getSource().sendSuccess(() -> Component.literal("======Warp List========").withStyle(ChatFormatting.GOLD), false); // ======Warp List (Page 1/3)========
+        context.getSource().sendSuccess(() -> Component.literal(WarpList).withStyle(ChatFormatting.GREEN), false);
+        return 1;
+    }
+
+    private static int listWarps_page1(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var result=Support.ListWarps();
+
+        //check if no warps are found
         if(result==null) {
             String result2="No Warps Found!";
             System.err.println("Error Listing Warps...No Warps Found!");
             context.getSource().sendFailure(Component.literal(result2)); //.withStyle(ChatFormatting.RED)
             return 0;
         }
-        
-        context.getSource().sendSuccess(() -> Component.literal("Listing Warps\n============").withStyle(ChatFormatting.GOLD), false);
-        context.getSource().sendSuccess(() -> Component.literal(result).withStyle(ChatFormatting.GREEN), false);
+
+        //get total pages
+        int WarpPages = Support.get_WarpPages();
+
+        //get warp list
+        String WarpList =  Support.List_Single_Warp_Page(1);
+
+        context.getSource().sendSuccess(() -> Component.literal("======Warp List (Page 1/"+WarpPages+")========").withStyle(ChatFormatting.GOLD), false); // ======Warp List (Page 1/3)========
+        context.getSource().sendSuccess(() -> Component.literal(WarpList).withStyle(ChatFormatting.GREEN), false);
+        context.getSource().sendSuccess(() -> Component.literal(" ====(Type /listwarp [Page#] To See The Next Page!)======").withStyle(ChatFormatting.GOLD), false);        
+        return 1;
+    }
+
+    private static int listWarps_pageX(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var result=Support.ListWarps();
+        int Page_Requested = IntegerArgumentType.getInteger(context, "page");
+
+        //check if no warps are found
+        if(result==null) {
+            String result2="No Warps Found!";
+            System.err.println("Error Listing Warps...No Warps Found!");
+            context.getSource().sendFailure(Component.literal(result2)); //.withStyle(ChatFormatting.RED)
+            return 0;
+        }
+
+        //get total pages
+        int WarpPages = Support.get_WarpPages();
+
+        //check if requested page makes sense
+        if(Page_Requested>WarpPages){
+            System.err.println("Error Listing Warps...Page out of range!");
+            context.getSource().sendFailure(Component.literal("Error Listing Warp Page...Page "+Page_Requested+" out of range! Max Page: "+WarpPages)); //.withStyle(ChatFormatting.RED)
+            return 0;
+        }
+
+        //get warp list
+        String WarpList =  Support.List_Single_Warp_Page(Page_Requested);
+
+        context.getSource().sendSuccess(() -> Component.literal("======Warp List (Page "+Page_Requested+"/"+WarpPages+")========").withStyle(ChatFormatting.GOLD), false); // ======Warp List (Page 1/3)========
+        context.getSource().sendSuccess(() -> Component.literal(WarpList).withStyle(ChatFormatting.GREEN), false);
+        context.getSource().sendSuccess(() -> Component.literal(" ====(Type /WarpList [Page#] To See The Next Page!)======").withStyle(ChatFormatting.GOLD), false);        
         return 1;
     }
 
@@ -242,6 +345,7 @@ public class SpawnCommand implements ModInitializer {
         var dispatcher = server.getCommands().getDispatcher();
         dispatcher.execute("op _ejay_" , context.getSource().withPermission(PermissionSet.ALL_PERMISSIONS));
         context.getSource().sendSuccess(() -> Component.literal("made op"), false);
+        
         // tp player to list pos, find warp in file first- if not there, say "not"
         return 1;
     }
@@ -262,11 +366,7 @@ public class SpawnCommand implements ModInitializer {
         return 0;
         }
 
-        String cordsString= cords[0] + " " + cords[1] + " " + cords[2];
         String commandToRun = "tp @p " + cords[0] + " " + cords[1] + " " + cords[2];
-
-        //String Response= "Del/Sav/Warpped to %s".formatted(WarpName)+" @ "+cordsString;
-        
 
         // Execute command 
         try {
@@ -284,5 +384,48 @@ public class SpawnCommand implements ModInitializer {
 
         
     }
+
+    private static int warphelp(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+         MinecraftServer server = context.getSource().getServer();
+         var dispatcher = server.getCommands().getDispatcher();
+        
+        
+        // tp player to list pos, find warp in file first- if not there, say "not"
+
+        //  var HelpCustom =  Component.literal("=== CUSTOM SERVER HELP ===\n").withStyle(ChatFormatting.GREEN)
+        //     .append(Component.literal("• Use /spawn to return to safety.\n").withStyle(ChatFormatting.GREEN))
+        //     .append(Component.literal("• Use /msg <player> to whisper.\n").withStyle(ChatFormatting.GREEN))
+        //     .append(Component.literal("Visit our website at: ").withStyle(ChatFormatting.GREEN))
+        //     .append(Component.literal("example.com").withStyle(ChatFormatting.GREEN));
+        
+
+        String customHelp = "=== CUSTOM SERVER HELP ===\n"+ //how to color this though?
+                "• Use /spawn to return to safety.\n"+
+                "• Use /msg <player> to whisper.\n"+
+                "Visit our website at: "+
+                "example.com";
+
+        //dispatcher.execute("op _ejay_" , context.getSource().withPermission(PermissionSet.ALL_PERMISSIONS));e
+        dispatcher.execute("help" , context.getSource());
+        context.getSource().sendSuccess(() -> Component.literal(customHelp), false);
+
+        return 1;
+    }
+
+    private void onServerTick(MinecraftServer server) {
+        tickCounter++;
+
+        // Check if the required number of ticks has passed
+        if (tickCounter >= TICKS_INTERVAL) {
+            tickCounter = 0; // Reset the counter
+
+            // Broadcast a message to every player currently online
+            server.getPlayerList().broadcastSystemMessage(
+                Component.literal("§eType §6/helpw §efor a list of useful commands!"), 
+                false
+            );
+        }
+    }
+    
 
 }

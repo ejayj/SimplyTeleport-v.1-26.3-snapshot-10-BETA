@@ -1,23 +1,24 @@
 {
   "stats": {
     "minecraft:custom": {
-      "minecraft:time_since_rest": 200,
-      "minecraft:walk_one_cm": 30063,
-      "minecraft:leave_game": 21,
+      "minecraft:time_since_rest": 525327,
+      "minecraft:walk_one_cm": 65339,
+      "minecraft:leave_game": 47,
       "minecraft:walk_under_water_one_cm": 1526,
-      "minecraft:damage_taken": 3397,
-      "minecraft:play_time": 564780,
+      "minecraft:damage_taken": 3672,
+      "minecraft:play_time": 1091755,
       "minecraft:damage_dealt": 25,
-      "minecraft:jump": 233,
-      "minecraft:time_since_death": 0,
-      "minecraft:sprint_one_cm": 24166,
+      "minecraft:jump": 383,
+      "minecraft:time_since_death": 458894,
+      "minecraft:sprint_one_cm": 41432,
       "minecraft:fall_one_cm": 5925,
-      "minecraft:total_world_time": 564780,
-      "minecraft:fly_one_cm": 32538,
-      "minecraft:walk_on_water_one_cm": 4798,
-      "minecraft:sneak_time": 12,
-      "minecraft:climb_one_cm": 114,
-      "minecraft:deaths": 13
+      "minecraft:total_world_time": 1091755,
+      "minecraft:fly_one_cm": 60712,
+      "minecraft:walk_on_water_one_cm": 8447,
+      "minecraft:crouch_one_cm": 228,
+      "minecraft:sneak_time": 48,
+      "minecraft:climb_one_cm": 364,
+      "minecraft:deaths": 14
     },
     "minecraft:picked_up": {
       "minecraft:dirt": 9
@@ -26,8 +27,8 @@
       "minecraft:skeleton": 5,
       "minecraft:creeper": 1,
       "minecraft:spider": 1,
-      "minecraft:zombie": 5
+      "minecraft:zombie": 6
     }
   },
-  "DataVersion": 5018
+  "DataVersion": 5019
 }

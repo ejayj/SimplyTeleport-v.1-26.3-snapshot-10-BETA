@@ -1,6 +1,7 @@
 package greatthej.spawncmd;
 //import static greatthej.spawncmd.WarpDocs.warp_dict;
 
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -440,6 +441,7 @@ public class Support extends WarpDocs {
 
         if (Warp_Dict_isEmpty()) {
             System.out.println("WarpDict is Empty");
+            return null;
 
         } else {
             System.out.println("Printing ArrayList");
@@ -464,7 +466,163 @@ public class Support extends WarpDocs {
             System.out.println("Printing ArrayList");
             for (int i = 0; i < warp_dict.size(); i++) {
                 String WarpName=warp_dict.get(i)[0];
-                WarpList+=WarpName+"\n";
+                if(i==0){
+                    WarpList+="\n"+WarpName;
+                    continue;
+                }
+                WarpList+="\n"+WarpName;
+            }
+        }
+        return WarpList;
+    }
+
+    public static ArrayList<String> ListWarps2() {// PrintsArrayList
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        ArrayList<String> WarpList=new ArrayList<>();//"&6 Listing Warps!'\n";
+
+        if (Warp_Dict_isEmpty()) {
+            System.out.println("WarpDict is Empty");
+
+        } else {
+            System.out.println("Printing ArrayList");
+            for (int i = 0; i < warp_dict.size(); i++) {
+                String WarpName=warp_dict.get(i)[0];
+                WarpList.add(WarpName);
+            }
+        }
+        return WarpList;
+    }
+
+    public static int get_WarpPages(){
+        //get total pages
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        int WarpAmount = warp_dict.size(); //warps 
+        int WarpsPerPage = 5;
+        int totalpages=WarpAmount/WarpsPerPage; //how many pages = amount / Warps Per Page
+
+        //System.out.println("called get_WarpPages(); WarpAmount: "+WarpAmount+"; Total Pages: "+totalpages+"; Mod: "+WarpAmount%WarpsPerPage);
+        if ((WarpAmount%WarpsPerPage)>0) {
+            totalpages+=1;
+            System.out.println(WarpAmount%totalpages);
+       
+        }
+        return totalpages;
+    }
+
+    public static String List_Single_Warp_Page(int Page_Requested) {// PrintsArrayList //made for 5 pages of warps
+        
+        //check if WarpDict is empty
+        if (Warp_Dict_isEmpty()) {
+            System.out.println("WarpDict is Empty");
+            return null;
+        }
+
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        ArrayList<String> WarpList=new ArrayList<>();//"&6 Listing Warps!'\n";
+        String WarpList_string="";//"&6 Listing Warps!'\n";
+
+        int TotalPages=get_WarpPages();
+
+        //get range of warps requested
+        // e.g. page 1=warps1=5; page 2=warps 6-10; wpage 3=warps 11-15;
+        //so if they want page 2; it would be warp1-5+5==5,6,7,8,9,10; page 3 would be warp1-5+(5x2))->10,11,12,13,14,15 etc. etc. etc.
+        //so the math is to loop for 5 warpss as usual, then multiply 5 by the pages requested. if page 1 requested, , do 5x0
+        int warp_selection=0;
+        for (int j = 0; j < 5; j++) { //go through 5 loops per page
+            
+            if(Page_Requested==1 && j==0){ //if first warp, and first page, don't add +"\n"
+                warp_selection=j;
+                    if(warp_selection<warp_dict.size()){ //ensure we're not calling a warp that DNE in the warp dict
+                        String WarpName=warp_dict.get(warp_selection)[0];
+                        WarpList_string+=WarpName;
+                    } else{
+                        System.err.println("index too great: "+warp_selection);
+                        break;
+                    }
+                } else if (Page_Requested==1) { //if first page and not first warp, then add +"\n" to the begining for spacing
+                warp_selection=j;
+                    if(warp_selection<warp_dict.size()){ //ensure we're not calling a warp that DNE in the warp dict
+                        String WarpName=warp_dict.get(warp_selection)[0];
+                        WarpList_string+="\n"+WarpName;
+                    } else{
+                        System.err.println("index too great: "+warp_selection);
+                        break; //if warp index j is greater than the warp dict size, then it mut not exist
+                    }
+                } else if (Page_Requested !=1 && j==0 ) { //if not first page...but if first warp in list, dont add +"\n"
+                    System.out.println("We should reach here1. Page requested:");
+                    System.out.println(Page_Requested);
+
+                    warp_selection=j+(5*(Page_Requested-1));//do the calculation. if player wants page 2; we want to do j[1-5] + 5*1; this gets paage requested 2; 
+                    System.out.println(warp_selection);
+                    if(warp_selection<warp_dict.size()){ //ensure we're not calling a warp that DNE in the warp dict
+                        String WarpName=warp_dict.get(warp_selection)[0];
+                        WarpList_string+=WarpName;
+                    } else{
+                        System.err.println("index too great: "+warp_selection);
+                        break;
+                    }
+                } else if (Page_Requested !=1) { //if not first page, do the calculation
+                    System.out.println("We should reach here2. Page requested:");
+                    System.out.println(Page_Requested);
+
+                    warp_selection=j+(5*(Page_Requested-1));
+                    System.out.println(warp_selection);
+                    if(warp_selection<warp_dict.size()){ //ensure we're not calling a warp that DNE in the warp dict
+                        String WarpName=warp_dict.get(warp_selection)[0];
+                        WarpList_string+="\n"+WarpName;
+                    } else{
+                        System.err.println("index too great: "+warp_selection);
+                        break;
+                    }
+                }
+        }
+            
+
+
+                //next todo
+                //test out if this prints 5 warps at a time and breaks if the index is greater than warp_dict.size()
+                System.out.println("Here is your WarpList String. Printing...");
+                System.out.println(WarpList_string);
+
+        return WarpList_string;
+    }
+
+    public static ArrayList<String> ListWarpPages(int Page_Requested) {// PrintsArrayList //made for 5 pages of warps
+        
+        //check if WarpDict is empty
+        if (Warp_Dict_isEmpty()) {
+            System.out.println("WarpDict is Empty");
+            return null;
+        }
+
+        var warp_dict=WarpDocs.get_Warp_Dict();
+        ArrayList<String> WarpList=new ArrayList<>();//"&6 Listing Warps!'\n";
+        String WarpList_string="";//"&6 Listing Warps!'\n";
+
+        int TotalPages=get_WarpPages();
+
+            //TODO: Fix this code later
+
+            // System.out.println("Printing ArrayList");
+            // for(int i=0; i<totalpages;i++){ //for each page
+            //     for (int j = 0; j < WarpsPerPage; j++) { //go through 5 loops per page
+            //         if(j<warp_dict.size()){ //ensure we're not calling a warp that DNE in the warp dict
+            //             String WarpName=warp_dict.get(i)[0];
+            //             WarpList.add(WarpName);
+            //         }
+            //     }
+            // }
+            
+        
+
+        if (Warp_Dict_isEmpty()) {
+            System.out.println("WarpDict is Empty");
+
+        } else {
+            System.out.println("Printing ArrayList");
+            for (int i = 0; i < warp_dict.size(); i++) {
+                String WarpName=warp_dict.get(i)[0];
+                WarpList.add(WarpName);
             }
         }
         return WarpList;
