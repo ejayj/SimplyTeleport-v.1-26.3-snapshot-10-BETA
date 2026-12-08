@@ -1,9 +1,9 @@
 {
 	"schemaVersion": 1,
-	"id": "spawncmd",
+	"id": "simplyteleport",
 	"version": "1.0-26.3",
-	"name": "SpawnCommand",
-	"description": "Simple Command for Spawn",
+	"name": "simplyteleport",
+	"description": "Simple Teleport Commands For a Vanilla+ Fabric server",
 	"authors": [
 		"GreatTheJ"
 	],
@@ -12,30 +12,25 @@
 		"sources": "https://github.com/FabricMC/fabric-example-mod"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/spawncmd/icon.png",
+	"icon": "assets/simplyteleport/icon.png",
 	"environment": "server", 
 	"entrypoints": {
 		"main": [
-			"greatthej.spawncmd.SpawnCommand"
+			"greatthej.simplyteleport.simplyteleport"
 		],
 		"client": [
-			"greatthej.spawncmd.client.SpawnCommandModClient"
+			"greatthej.simplyteleport.client.simplyteleportModClient"
 		],
 		"fabric-datagen": [ 
       		"com.example.docs.datagen.ExampleModDataGenerator"
     	] 
 	},
 	"mixins": [
-		"spawncmd.mixins.json",
-		{
-			"config": "spawncmd.client.mixins.json",
-			"environment": "client"
-		}
 	],
 	"depends": {
-		"fabricloader": "=>0.19.5",
-		"minecraft": "=>26.3",
+		"fabricloader": ">=0.19.4",
+		"minecraft": ">=26.3",
 		"java": ">=25",
-		"fabric-api": "=>0.160.5+26.3"
+		"fabric-api": ">=0.160.5+26.3"
 	}
 }

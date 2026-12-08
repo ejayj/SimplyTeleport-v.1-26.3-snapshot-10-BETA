@@ -101299,7 +101299,7 @@ net/minecraft/world/level/levelgen/blockpredicates/AllOfPredicate	28	27
 	28	27
 	13	12
 	14	13
-net/minecraft/server/commands/SetSpawnCommand	71	96
+net/minecraft/server/commands/Setsimplyteleport	71	96
 	64	89
 	66	91
 	67	92
@@ -194465,7 +194465,7 @@ net/minecraft/world/level/material/MapColor	137	128
 	118	111
 	121	113
 	127	118
-net/minecraft/server/commands/SetWorldSpawnCommand	46	46
+net/minecraft/server/commands/SetWorldsimplyteleport	46	46
 	32	27
 	36	31
 	39	34

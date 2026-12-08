@@ -3,6 +3,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "Config",
+      "request": "launch",
+      "mainClass": "greatthej.simplyteleport.Config",
+      "projectName": "MC Spawn Command"
+    },
+    {
+      "type": "java",
       "name": "Minecraft Client",
       "request": "launch",
       "cwd": "${workspaceFolder}/run",
@@ -12,7 +19,7 @@
       "vmArgs": "-Dfabric.dli.config\u003d/Users/emmanueljohnson/Library/Developer/Projects/SimplyTeleport-v.1-26.3-snapshot-10-BETA/MC@@0020Spawn@@0020Command/.gradle/loom-cache/launch.cfg -Dfabric.dli.env\u003dclient -Dfabric.dli.main\u003dnet.fabricmc.loader.impl.launch.knot.KnotClient -XX:StackShadowPages\u003d32 -XstartOnFirstThread --sun-misc-unsafe-memory-access\u003dallow --enable-native-access\u003dALL-UNNAMED",
       "args": "",
       "env": {},
-      "projectName": "spawncmd"
+      "projectName": "simplyteleport"
     },
     {
       "type": "java",
@@ -25,7 +32,7 @@
       "vmArgs": "-Dfabric.dli.config\u003d/Users/emmanueljohnson/Library/Developer/Projects/SimplyTeleport-v.1-26.3-snapshot-10-BETA/MC@@0020Spawn@@0020Command/.gradle/loom-cache/launch.cfg -Dfabric.dli.env\u003dclient -Dfabric.dli.main\u003dnet.fabricmc.loader.impl.launch.knot.KnotClient -XX:StackShadowPages\u003d32 -XstartOnFirstThread --sun-misc-unsafe-memory-access\u003dallow --enable-native-access\u003dALL-UNNAMED -Dfabric-api.datagen \"-Dfabric-api.datagen.output-dir\u003d/Users/emmanueljohnson/Library/Developer/Projects/SimplyTeleport-v.1-26.3-snapshot-10-BETA/MC Spawn Command/src/main/generated\"",
       "args": "",
       "env": {},
-      "projectName": "spawncmd"
+      "projectName": "simplyteleport"
     },
     {
       "type": "java",
@@ -38,7 +45,7 @@
       "vmArgs": "-Dfabric.dli.config\u003d/Users/emmanueljohnson/Library/Developer/Projects/SimplyTeleport-v.1-26.3-snapshot-10-BETA/MC@@0020Spawn@@0020Command/.gradle/loom-cache/launch.cfg -Dfabric.dli.env\u003dserver -Dfabric.dli.main\u003dnet.fabricmc.loader.impl.launch.knot.KnotServer --sun-misc-unsafe-memory-access\u003dallow --enable-native-access\u003dALL-UNNAMED",
       "args": "nogui",
       "env": {},
-      "projectName": "spawncmd"
+      "projectName": "simplyteleport"
     }
   ]
 }

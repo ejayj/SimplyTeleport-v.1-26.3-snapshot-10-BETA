@@ -1,19 +1,19 @@
 {
   "stats": {
     "minecraft:custom": {
-      "minecraft:time_since_rest": 525327,
-      "minecraft:walk_one_cm": 65339,
-      "minecraft:leave_game": 47,
+      "minecraft:time_since_rest": 926458,
+      "minecraft:walk_one_cm": 85875,
+      "minecraft:leave_game": 80,
       "minecraft:walk_under_water_one_cm": 1526,
       "minecraft:damage_taken": 3672,
-      "minecraft:play_time": 1091755,
-      "minecraft:damage_dealt": 25,
-      "minecraft:jump": 383,
-      "minecraft:time_since_death": 458894,
-      "minecraft:sprint_one_cm": 41432,
+      "minecraft:damage_dealt": 78,
+      "minecraft:play_time": 1492886,
+      "minecraft:jump": 458,
+      "minecraft:time_since_death": 860025,
+      "minecraft:sprint_one_cm": 55466,
       "minecraft:fall_one_cm": 5925,
-      "minecraft:total_world_time": 1091755,
-      "minecraft:fly_one_cm": 60712,
+      "minecraft:total_world_time": 1492886,
+      "minecraft:fly_one_cm": 74930,
       "minecraft:walk_on_water_one_cm": 8447,
       "minecraft:crouch_one_cm": 228,
       "minecraft:sneak_time": 48,
@@ -21,7 +21,11 @@
       "minecraft:deaths": 14
     },
     "minecraft:picked_up": {
-      "minecraft:dirt": 9
+      "minecraft:dirt": 9,
+      "minecraft:blue_egg": 1
+    },
+    "minecraft:used": {
+      "minecraft:blue_egg": 8
     },
     "minecraft:killed_by": {
       "minecraft:skeleton": 5,
@@ -30,5 +34,5 @@
       "minecraft:zombie": 6
     }
   },
-  "DataVersion": 5019
+  "DataVersion": 5023
 }

@@ -87,5 +87,11 @@
     },
     "done": true
   },
-  "DataVersion": 5019
+  "minecraft:recipes/food/cake": {
+    "criteria": {
+      "has_egg": "2026-10-30 12:48:06 -0400"
+    },
+    "done": true
+  },
+  "DataVersion": 5023
 }
